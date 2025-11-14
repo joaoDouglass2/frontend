@@ -1,0 +1,10 @@
+{
+  "/(dashboard)/dashboard/page": "app/(dashboard)/dashboard/page.js",
+  "/(dashboard)/eventos/page": "app/(dashboard)/eventos/page.js",
+  "/(dashboard)/eventos/novo/page": "app/(dashboard)/eventos/novo/page.js",
+  "/(dashboard)/submissoes/page": "app/(dashboard)/submissoes/page.js",
+  "/(dashboard)/atribuicoes/page": "app/(dashboard)/atribuicoes/page.js",
+  "/(dashboard)/relatorios/page": "app/(dashboard)/relatorios/page.js",
+  "/(dashboard)/avaliacoes/page": "app/(dashboard)/avaliacoes/page.js",
+  "/(dashboard)/submissoes/nova/page": "app/(dashboard)/submissoes/nova/page.js"
+}
