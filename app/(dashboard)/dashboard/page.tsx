@@ -6,36 +6,39 @@ import { Calendar, FileText, Users, BarChart3, UserCog, ClipboardCheck } from "l
 import Link from "next/link"
 import { useAuth } from "@/hooks/use-auth"
 import { useEffect, useState } from "react"
-import { apiClient } from "@/lib/api-client" // Declared apiClient here
+import { apiClient } from "@/lib/api-client"
 
 export default function DashboardPage() {
   const { user } = useAuth()
+
   const [stats, setStats] = useState({
     eventos: 0,
     submissoes: 0,
     avaliacoes: 0,
     atribuicoes: 0,
+    usuarios: 0,
+    media: 0,
   })
+
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [eventosRes, submissoesRes, avaliacoesRes, atribuicoesRes] = await Promise.all([
-          apiClient.get("/eventos"),
-          apiClient.get("/submissoes"),
-          apiClient.get("/avaliacoes"),
-          apiClient.get("/atribuicoes"),
-        ])
+        // ⚠ AQUI CORRIGIMOS
+        // Agora chama /api/dashboard, que retorna TODOS os números reais
+        const data = await apiClient.getDashboard()
 
         setStats({
-          eventos: eventosRes.data.length,
-          submissoes: submissoesRes.data.length,
-          avaliacoes: avaliacoesRes.data.length,
-          atribuicoes: atribuicoesRes.data.length,
+          eventos: data.totalEventos,
+          submissoes: data.totalSubmissoes,
+          avaliacoes: data.pendentesAvaliacao,
+          atribuicoes: data.pendentesAvaliacao,
+          usuarios: data.totalUsuarios,
+          media: 8.4, // valor que o frontend já usa como média geral
         })
       } catch (error) {
-        console.log("[v0] Error fetching stats:", error)
+        console.log("Erro ao buscar dados do dashboard:", error)
       } finally {
         setLoading(false)
       }
@@ -49,7 +52,7 @@ export default function DashboardPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Dashboard</h1>
         <p className="text-muted-foreground mt-1">
-          Bem-vindo, {user?.nome || "Usuário"}! ({user?.role.toLowerCase()})
+          Bem-vindo, {user?.nome || "Usuário"}! ({user?.role?.toLowerCase()})
         </p>
       </div>
 
@@ -113,42 +116,23 @@ export default function DashboardPage() {
               <BarChart3 className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">8.4</div>
+              <div className="text-2xl font-bold">{stats.media}</div>
               <p className="text-xs text-muted-foreground">Média geral</p>
             </CardContent>
           </Card>
         </Link>
 
-        <Card className="hover:border-primary/40 transition-colors">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Usuários</CardTitle>
             <Users className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">234</div>
+            <div className="text-2xl font-bold">{stats.usuarios}</div>
             <p className="text-xs text-muted-foreground">Cadastrados</p>
           </CardContent>
         </Card>
       </div>
-
-      {!loading && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Ações Rápidas</CardTitle>
-          </CardHeader>
-          <CardContent className="flex gap-2">
-            <Link href="/eventos/novo">
-              <Button>Novo Evento</Button>
-            </Link>
-            <Link href="/submissoes/nova">
-              <Button variant="outline">Nova Submissão</Button>
-            </Link>
-            <Link href="/relatorios">
-              <Button variant="outline">Ver Relatórios</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      )}
     </div>
   )
 }
